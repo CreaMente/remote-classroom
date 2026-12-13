@@ -1,0 +1,8 @@
+{
+  "name": "@rc/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tipos compartidos del protocolo (solo tipos: no genera código en tiempo de ejecución).",
+  "types": "src/index.ts",
+  "main": "src/index.ts"
+}
