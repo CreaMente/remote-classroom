@@ -66,6 +66,7 @@ export class ProcessDriver implements BrowserDriver {
         PATH: process.env.PATH ?? '',
         HOME: process.env.HOME ?? '',
         CHROME_PATH: process.env.CHROME_PATH ?? '',
+        CHROME_NO_SANDBOX: process.env.CHROME_NO_SANDBOX ?? '',
         AGENT_DEBUG: process.env.AGENT_DEBUG ?? '',
         ...agentEnv(this.config, token),
         PROFILE_DIR: profileDir,
