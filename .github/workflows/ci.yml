@@ -39,6 +39,7 @@ jobs:
       - name: Test E2E con Chromium real
         env:
           E2E_BROWSER: "1"
+          CHROME_NO_SANDBOX: "true"
         run: npm test
 
   docker:
