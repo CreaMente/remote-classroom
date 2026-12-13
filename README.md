@@ -110,7 +110,23 @@ Los tests usan la base de datos `classroom_test` (se crea sola) en el PostgreSQL
 
 ## Producción
 
-Despliegue automático en un VPS Ubuntu 24.04 (genera dominio HTTPS gratuito `sslip.io` si no indicas `DOMAIN`, ver [docs/DEPLOY.md](docs/DEPLOY.md)):
+### Opción 1 · Gratis en tu PC con Windows (Docker Desktop + Cloudflare Tunnel)
+
+No necesitas VPS, dominio ni abrir puertos en el router. Solo abre **Docker Desktop** y ejecuta en PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-windows.ps1
+```
+
+Genera automáticamente `.env.local`, construye las imágenes, crea una URL HTTPS pública (`https://….trycloudflare.com`) y muestra tu código de registro de profesor. Al terminar la clase, libera toda la RAM y CPU conservando cuentas y perfiles con:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\stop-windows.ps1
+```
+
+### Opción 2 · Servidor 24/7 (VPS Ubuntu 24.04)
+
+Despliegue automático en 1 comando (genera dominio HTTPS gratuito `sslip.io` si no indicas `DOMAIN`, ver [docs/DEPLOY.md](docs/DEPLOY.md)):
 
 ```bash
 sudo bash scripts/deploy-vps.sh
