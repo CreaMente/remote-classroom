@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: classroom
+          POSTGRES_PASSWORD: classroom
+          POSTGRES_DB: classroom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U classroom"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://classroom:classroom@localhost:5432/classroom_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Tests de permisos y API
+        run: npm test
+      - name: Instalar Chrome + Xvfb para E2E
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb fonts-noto-color-emoji
+      - name: Test E2E con Chromium real
+        env:
+          E2E_BROWSER: "1"
+        run: npm test
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/agent.Dockerfile -t rc-browser-agent:ci .
+      - run: docker build -f infra/api.Dockerfile -t rc-api:ci .
