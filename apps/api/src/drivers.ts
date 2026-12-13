@@ -158,7 +158,7 @@ export class DockerDriver implements BrowserDriver {
         CapDrop: ['ALL'],
         SecurityOpt: ['no-new-privileges'],
         ReadonlyRootfs: true,
-        Tmpfs: { '/tmp': 'rw,nosuid,size=512m', '/home/agent': 'rw,nosuid,size=64m' },
+        Tmpfs: { '/tmp': 'rw,nosuid,size=512m', '/home/agent': 'rw,nosuid,uid=10001,gid=10001,mode=0700,size=64m' },
         ShmSize: 256 * 1024 * 1024,
         Mounts: [{ Type: 'volume', Source: volume, Target: '/data/profile' }],
       },
