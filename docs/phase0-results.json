@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-13T04:00:46.453Z",
+  "host": {
+    "cpus": 2,
+    "cpuModel": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+    "memGb": 7.8,
+    "kernel": "6.18.65",
+    "node": "v22.23.5"
+  },
+  "sessions": 3,
+  "startup": {
+    "mode": "Xvfb",
+    "agentReadyMs": {
+      "n": 3,
+      "min": 930,
+      "p50": 1305.7,
+      "p95": 1738.9,
+      "max": 1738.9
+    },
+    "firstFrameMs": {
+      "n": 3,
+      "min": 1232.3,
+      "p50": 1592.3,
+      "p95": 2187.5,
+      "max": 2187.5
+    }
+  },
+  "inputToFrameMs": {
+    "n": 40,
+    "min": 23.8,
+    "p50": 28.2,
+    "p95": 48.9,
+    "max": 79
+  },
+  "pageLoadMs": {
+    "n": 3,
+    "min": 1171,
+    "p50": 1941,
+    "p95": 2294.1,
+    "max": 2294.1
+  },
+  "idle": {
+    "perSession": [
+      {
+        "cpuPercent": 54.8,
+        "pssMb": 368,
+        "procs": 18,
+        "kbps": 11147,
+        "fps": 11.2
+      },
+      {
+        "cpuPercent": 53,
+        "pssMb": 371,
+        "procs": 17,
+        "kbps": 11243,
+        "fps": 11.3
+      },
+      {
+        "cpuPercent": 53.9,
+        "pssMb": 368,
+        "procs": 17,
+        "kbps": 10765,
+        "fps": 10.8
+      }
+    ],
+    "avg": {
+      "cpuPercent": 53.9,
+      "pssMb": 369,
+      "kbps": 11051.7,
+      "fps": 11.1
+    }
+  },
+  "active": {
+    "perSession": [
+      {
+        "cpuPercent": 49.9,
+        "pssMb": 360,
+        "procs": 15,
+        "kbps": 8793,
+        "fps": 10.8
+      },
+      {
+        "cpuPercent": 62,
+        "pssMb": 349,
+        "procs": 14,
+        "kbps": 11952,
+        "fps": 12.5
+      },
+      {
+        "cpuPercent": 59.1,
+        "pssMb": 351,
+        "procs": 14,
+        "kbps": 11640,
+        "fps": 12.7
+      }
+    ],
+    "avg": {
+      "cpuPercent": 57,
+      "pssMb": 353.3,
+      "kbps": 10795,
+      "fps": 12
+    }
+  },
+  "idleStatic": {
+    "perSession": [
+      {
+        "cpuPercent": 0.1,
+        "pssMb": 342,
+        "procs": 16,
+        "kbps": 0,
+        "fps": 0
+      },
+      {
+        "cpuPercent": 1.1,
+        "pssMb": 331,
+        "procs": 15,
+        "kbps": 0,
+        "fps": 0
+      },
+      {
+        "cpuPercent": 0.4,
+        "pssMb": 334,
+        "procs": 15,
+        "kbps": 0,
+        "fps": 0
+      }
+    ],
+    "avg": {
+      "cpuPercent": 0.5,
+      "pssMb": 335.7,
+      "kbps": 0,
+      "fps": 0
+    }
+  },
+  "hostMemAvailableGbDuringTest": 5.69,
+  "sites": [
+    {
+      "name": "Google Search",
+      "url": "https://www.google.com/",
+      "loaded": true,
+      "loadMs": 0,
+      "finalUrl": "https://www.google.com/",
+      "title": "Google",
+      "errors": []
+    },
+    {
+      "name": "Google Accounts (login)",
+      "url": "https://accounts.google.com/",
+      "loaded": true,
+      "loadMs": 966,
+      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&followup=https://accounts.google.com/&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1310767928:1797134505360450",
+      "title": "Sign in - Google Accounts",
+      "errors": []
+    },
+    {
+      "name": "Gmail",
+      "url": "https://mail.google.com/",
+      "loaded": true,
+      "loadMs": 2691,
+      "finalUrl": "https://workspace.google.com/intl/en-US/gmail/",
+      "title": "Gmail: Secure, AI-Powered Email for Everyone | Google Workspace",
+      "errors": []
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/",
+      "loaded": true,
+      "loadMs": 2173,
+      "finalUrl": "https://www.youtube.com/",
+      "title": "YouTube",
+      "errors": []
+    },
+    {
+      "name": "Google Flow",
+      "url": "https://labs.google/fx/tools/flow",
+      "loaded": true,
+      "loadMs": 4339,
+      "finalUrl": "https://flow.google.com/about",
+      "title": "Google Flow - AI Creative Studio for Video, Images & Custom Tools",
+      "errors": []
+    }
+  ]
+}
