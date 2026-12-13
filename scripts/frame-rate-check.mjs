@@ -1,0 +1,24 @@
+// Diagnóstico: fps y ancho de banda en reposo para una URL. Uso: node scripts/frame-rate-check.mjs <url>
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import WebSocket from 'ws';
+const url = process.argv[2] ?? 'https://example.com';
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rc-idle-'));
+const token = 't' + Math.random();
+const agent = spawn(process.execPath, ['apps/agent/dist/index.js'], { env: { ...process.env, AGENT_TOKEN: token, PROFILE_DIR: profile, AGENT_PORT: '0', BROWSER_HEADLESS: process.env.BROWSER_HEADLESS ?? 'auto' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const port = await new Promise((r) => { let o = ''; agent.stdout.on('data', (d) => { o += d; const m = o.match(/RC_AGENT_LISTENING (\d+)/); if (m) r(+m[1]); }); });
+const ws = new WebSocket(`ws://127.0.0.1:${port}/control`, { headers: { authorization: `Bearer ${token}` } });
+let frames = 0, bytes = 0;
+ws.on('message', (d, bin) => { if (bin) { frames++; bytes += d.length; } });
+await new Promise((r) => ws.on('open', r));
+ws.send(JSON.stringify({ t: 'screencast', on: true }));
+ws.send(JSON.stringify({ t: 'nav', action: 'go', url }));
+await new Promise((r) => setTimeout(r, 6000));
+frames = 0; bytes = 0;
+await new Promise((r) => setTimeout(r, 5000));
+console.log(`${url}: ${frames / 5} fps, ${Math.round(bytes * 8 / 5 / 1000)} kbit/s en reposo`);
+ws.send(JSON.stringify({ t: 'shutdown' }));
+await new Promise((r) => agent.on('exit', r));
+fs.rmSync(profile, { recursive: true, force: true });
