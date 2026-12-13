@@ -25,6 +25,22 @@ function New-RandomHex([int]$ByteCount) {
     return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
 }
 
+function Find-FreeLocalPort([int]$StartPort = 8080) {
+    for ($port = $StartPort; $port -lt ($StartPort + 50); $port++) {
+        $listener = $null
+        try {
+            $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
+            $listener.Start()
+            return $port
+        } catch {
+            continue
+        } finally {
+            if ($listener) { $listener.Stop() }
+        }
+    }
+    throw "No se encontro un puerto local libre entre $StartPort y $($StartPort + 49)."
+}
+
 # 1. Verificar Docker Desktop
 Write-Step "Verificando Docker Desktop..."
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
@@ -110,9 +126,15 @@ for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Seconds 1
 }
 
+$localPort = if ($env:LOCAL_PORT -match '^\d+$') { [int]$env:LOCAL_PORT } else { Find-FreeLocalPort 8080 }
+$env:LOCAL_PORT = "$localPort"
+if ($localPort -ne 8080) {
+    Write-Host "Puerto 8080 ocupado en esta PC; usando puerto local $localPort (el tunel HTTPS sigue funcionando igual)." -ForegroundColor Yellow
+}
+
 if (-not $publicUrl) {
     Write-Warning "No se pudo obtener la URL de Cloudflare Tunnel todavia. Revisa: docker compose -f docker-compose.local.yml logs tunnel"
-    $publicUrl = "http://localhost:8080"
+    $publicUrl = "http://localhost:$localPort"
     $env:COOKIE_SECURE = "false"
 } else {
     $env:COOKIE_SECURE = "true"
@@ -133,7 +155,7 @@ if ($LASTEXITCODE -ne 0) { throw "Error arrancando el servicio api" }
 $ok = $false
 for ($i = 0; $i -lt 35; $i++) {
     try {
-        $resp = Invoke-RestMethod -Uri "http://127.0.0.1:8080/api/health" -TimeoutSec 3
+        $resp = Invoke-RestMethod -Uri "http://127.0.0.1:$localPort/api/health" -TimeoutSec 3
         if ($resp.ok) { $ok = $true; break }
     } catch { }
     Start-Sleep -Seconds 2

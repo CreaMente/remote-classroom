@@ -14,6 +14,11 @@ if ($agents) {
 }
 
 Write-Host "==> Deteniendo Aula Remota (API, tunel, PostgreSQL, Redis)..." -ForegroundColor Green
-docker compose -f docker-compose.local.yml down
+$envFile = Join-Path $Root ".env.local"
+if (Test-Path $envFile) {
+    docker compose -f docker-compose.local.yml --env-file .env.local down
+} else {
+    docker compose -f docker-compose.local.yml down
+}
 
 Write-Host "Listo. Tus cuentas y los perfiles de los alumnos quedan guardados en Docker." -ForegroundColor Cyan
