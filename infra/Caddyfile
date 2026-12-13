@@ -1,0 +1,30 @@
+{
+	{$ACME_EMAIL_DIRECTIVE}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# WebSocket de pantalla/entrada y API.
+	reverse_proxy api:8080 {
+		flush_interval -1
+	}
+
+	header {
+		-Server
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	}
+
+	log {
+		output stdout
+		# No se registran cookies ni cabeceras de autorización.
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}
