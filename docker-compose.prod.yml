@@ -1,0 +1,100 @@
+# Producción en un único servidor (VPS) con Docker.
+# Guía paso a paso: docs/DEPLOY.md
+#
+#   docker build -f infra/agent.Dockerfile -t rc-browser-agent:latest .
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+#
+# La API crea un contenedor de navegador por alumno en la red "rc-browsers"
+# usando el socket de Docker. Ese socket equivale a acceso root al host: la API
+# es el único servicio que lo monta y no se expone directamente (solo vía Caddy).
+
+name: remote-classroom
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN en .env}
+      ACME_EMAIL_DIRECTIVE: ${ACME_EMAIL:+email ${ACME_EMAIL}}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/api.Dockerfile
+    image: rc-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 8080
+      PUBLIC_URL: https://${DOMAIN}
+      TRUST_PROXY: "true"
+      COOKIE_SECURE: "true"
+      DATABASE_URL: postgres://classroom:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/classroom
+      REDIS_URL: redis://redis:6379
+      BROWSER_DRIVER: docker
+      AGENT_IMAGE: rc-browser-agent:latest
+      DOCKER_NETWORK: rc-browsers
+    group_add:
+      - ${DOCKER_GID:-999}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [edge, internal, rc-browsers]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: classroom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: classroom
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U classroom"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+  # Red de los contenedores de navegador: tienen salida a Internet, pero no ven
+  # PostgreSQL ni Redis. El agente además bloquea direcciones privadas en su proxy.
+  rc-browsers:
+    name: rc-browsers
+
+volumes:
+  caddy-data: {}
+  caddy-config: {}
+  pg-data: {}
